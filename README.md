@@ -1,70 +1,103 @@
-# Getting Started with Create React App
+# Secure File Storage Web Application
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A web application for user registration, sign-in, and authenticated file uploads. The project combines a React interface with Express route modules for account management and file storage.
 
-## Available Scripts
+> **Project status:** This repository contains the React client and backend route/middleware modules. The server entry point, database connection, model definitions, and backend dependency manifest are not included, so the complete application requires additional backend setup.
 
-In the project directory, you can run:
+## Features
 
-### `npm start`
+- **Account registration and login** — registration forms and backend password hashing with bcrypt.
+- **Token-based authentication** — JWT issuance, token verification, and authentication middleware for uploads.
+- **File upload interface** — file selection, upload progress, and status messages.
+- **Local file storage** — Multer configuration for saving uploads and handling duplicate filenames.
+- **Upload metadata** — backend logic for associating each uploaded file with its user, filename, path, MIME type, and size.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Technology Stack
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 18, React Router 6, CSS |
+| API requests | Axios |
+| Client tooling | Create React App / react-scripts |
+| Backend modules | Node.js, Express, Multer |
+| Authentication | JSON Web Tokens, bcryptjs |
+| Persistence | Referenced User and File models; definitions and database setup are not included |
 
-### `npm test`
+## Repository Structure
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```text
+.
+├── client/
+│   ├── public/               # Static client assets
+│   ├── src/
+│   │   ├── components/       # Login, signup, and upload interfaces
+│   │   ├── App.js            # Application routes
+│   │   └── index.js          # React entry point
+│   ├── package.json
+│   └── package-lock.json
+├── middleware/
+│   └── auth.js               # JWT verification and user lookup
+├── auth.js                   # Registration, login, and verification routes
+├── upload.js                 # Authenticated upload route
+├── Upload1.js                # Additional upload component
+├── Upload.css                # Additional upload styles
+└── README.md
+```
 
-### `npm run build`
+## Getting Started
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Run the React client
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Install Node.js and npm, then clone the repository using a GitHub account with access:
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```bash
+git clone https://github.com/MohamedMegahed22/secure-file-storage-web-application.git
+cd secure-file-storage-web-application/client
+npm ci
+npm start
+```
 
-### `npm run eject`
+Open **http://localhost:3000**. The client currently sends API requests to **http://localhost:5000**. Registration, login, and uploads require a working backend at that address.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Complete the backend integration
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+To run the full application, provide:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+1. An Express server entry point and a backend package manifest with the required dependencies.
+2. Database connectivity and the `User` and `File` models referenced by the route modules.
+3. A `JWT_SECRET` environment variable shared by token creation and verification.
+4. Route mounts at `/api/auth` and `/api/upload`, JSON request parsing, and cross-origin configuration for the local client.
+5. A writable `uploads/` directory and corrected module import paths for the chosen server folder structure.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+The current root-level route files reference modules through `../models` and `../middleware`; these paths must be aligned with the final backend layout. No backend start command is provided because the server entry point is absent.
 
-## Learn More
+## API Overview
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+The included modules define the following intended API when mounted by an Express server:
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+| Method | Endpoint | Purpose | Authentication |
+| --- | --- | --- | --- |
+| POST | `/api/auth/signup` | Register a user | None |
+| POST | `/api/auth/login` | Sign in and receive a JWT | None |
+| GET | `/api/auth/verify` | Validate the current session | `x-auth-token` header |
+| POST | `/api/upload` | Upload a file using the multipart field `file` | `x-auth-token` header |
 
-### Code Splitting
+Tokens issued by the login route expire after **one hour**. The upload module configures a **100 MiB** size limit and attempts to filter JPEG, JPG, PNG, GIF, PDF, DOC, and DOCX files by extension and MIME type. File-type handling should be tested against actual uploads before deployment.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+## Client Commands
 
-### Analyzing the Bundle Size
+Run these commands inside `client/`:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Start the development server |
+| `npm test` | Start the interactive test runner |
+| `npm run build` | Generate the production client build in `client/build/` |
 
-### Making a Progressive Web App
+These commands are defined in the client package manifest. A successful end-to-end run has not been verified for the current repository.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## Development Notes
 
-### Advanced Configuration
+The current implementation stores authentication tokens in browser local storage and uploaded files on the server filesystem. Encryption of stored files, file listing, download management, and deletion workflows are not implemented in the supplied modules.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Before production use, complete the backend, review authentication and upload validation, and add integration tests for registration, login, expired tokens, and file uploads. Keep secrets and uploaded user files out of version control.
